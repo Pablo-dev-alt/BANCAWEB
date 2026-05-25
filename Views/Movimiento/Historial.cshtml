@@ -1,0 +1,145 @@
+@model List<BancaWeb.Models.Movimiento>
+@{
+    ViewData["Title"] = "Historial de Movimientos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var cuentas = ViewBag.Cuentas as List<BancaWeb.Models.Cuenta>;
+    var cuentaSeleccionada = ViewBag.CuentaSeleccionada as int?;
+}
+
+<h2 class="mb-4"><i class="bi bi-clock-history"></i> Historial de Movimientos</h2>
+
+<!-- Filtro por cuenta -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" asp-action="Historial" class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label class="form-label fw-bold">Seleccionar Cuenta</label>
+                <select name="cuentaId" class="form-select">
+                    <option value="">-- Seleccione una cuenta --</option>
+                    @foreach (var c in cuentas!)
+                    {
+                        <option value="@c.Id" selected="@(cuentaSeleccionada == c.Id)">
+                            @c.NumeroCuenta — @c.NombreTitular (@c.Moneda)
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> Ver Historial
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Resumen de cuenta -->
+@if (cuentaSeleccionada != null && cuentas != null)
+{
+    var cuenta = cuentas.FirstOrDefault(c => c.Id == cuentaSeleccionada);
+    if (cuenta != null)
+    {
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card border-primary shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="text-muted small">Titular</div>
+                        <div class="fw-bold fs-5">@cuenta.NombreTitular</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-secondary shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="text-muted small">Número de Cuenta</div>
+                        <div class="fw-bold fs-5">
+                            <span class="badge bg-secondary">@cuenta.NumeroCuenta</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-success shadow-sm">
+                    <div class="card-body text-center">
+                        <div class="text-muted small">Saldo Actual</div>
+                        <div class="fw-bold fs-5 text-success">
+                            @cuenta.Saldo.ToString("N2") @cuenta.Moneda
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+<!-- Tabla de movimientos -->
+@if (cuentaSeleccionada != null)
+{
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-list-ul"></i> Movimientos</span>
+            <span class="badge bg-primary">@Model.Count registro(s)</span>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Tipo</th>
+                        <th>Moneda Mov.</th>
+                        <th>Monto Original</th>
+                        <th>Monto Aplicado</th>
+                        <th>Descripción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in Model)
+                    {
+                        bool esAbono = m.TipoTransaccion == BancaWeb.Models.TipoTransaccion.ABONO;
+                        <tr>
+                            <td class="text-muted small">
+                                @m.Fecha.ToString("dd/MM/yyyy HH:mm")
+                            </td>
+                            <td>
+                                @if (esAbono)
+                                {
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-arrow-down-circle"></i> ABONO
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-arrow-up-circle"></i> DÉBITO
+                                    </span>
+                                }
+                            </td>
+                            <td>@m.MonedaMovimiento</td>
+                            <td class="@(esAbono ? "text-success" : "text-danger") fw-bold">
+                                @(esAbono ? "+" : "")@m.Monto.ToString("N2")
+                            </td>
+                            <td class="@(esAbono ? "text-success" : "text-danger") fw-bold">
+                                @(esAbono ? "+" : "")@m.MontoAplicado.ToString("N2")
+                            </td>
+                            <td class="text-muted">@m.Descripcion</td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox"></i> No hay movimientos registrados.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i> Selecciona una cuenta para ver su historial.
+    </div>
+}

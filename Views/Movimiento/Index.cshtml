@@ -1,0 +1,105 @@
+@model List<BancaWeb.Models.Cuenta>
+@{
+    ViewData["Title"] = "Movimientos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2 class="mb-4"><i class="bi bi-arrow-left-right"></i> Movimientos y Transferencias</h2>
+
+<div class="row g-4">
+
+    <!-- Movimiento -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-plus-minus"></i> Nuevo Movimiento
+            </div>
+            <div class="card-body">
+                <form method="post" asp-action="Crear">
+                    <div class="mb-3">
+                        <label class="form-label">Cuenta</label>
+                        <select name="cuentaId" class="form-select" required>
+                            @foreach (var c in Model)
+                            {
+                                <option value="@c.Id">@c.NumeroCuenta — @c.NombreTitular</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Tipo de Movimiento</label>
+                        <select name="tipoMovimiento" class="form-select" required>
+                            <option value="0">DEBITO</option>
+                            <option value="1">ABONO</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Moneda del Movimiento</label>
+                        <select name="monedaMovimiento" class="form-select" required>
+                            <option value="0">BOLIVIANOS</option>
+                            <option value="1">DOLARES</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Monto</label>
+                        <input type="number" name="monto" class="form-control"
+                               step="0.01" required placeholder="Positivo=ABONO / Negativo=DEBITO" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Descripción</label>
+                        <input type="text" name="descripcion" class="form-control" />
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-check-circle"></i> Registrar Movimiento
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transferencia -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-send"></i> Transferencia entre Cuentas
+            </div>
+            <div class="card-body">
+                <form method="post" asp-action="Transferir">
+                    <div class="mb-3">
+                        <label class="form-label">Cuenta Origen</label>
+                        <select name="cuentaOrigenId" class="form-select" required>
+                            @foreach (var c in Model)
+                            {
+                                <option value="@c.Id">@c.NumeroCuenta — @c.NombreTitular</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Cuenta Destino</label>
+                        <select name="cuentaDestinoId" class="form-select" required>
+                            @foreach (var c in Model)
+                            {
+                                <option value="@c.Id">@c.NumeroCuenta — @c.NombreTitular</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Moneda</label>
+                        <select name="monedaMovimiento" class="form-select" required>
+                            <option value="0">BOLIVIANOS</option>
+                            <option value="1">DOLARES</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Monto</label>
+                        <input type="number" name="monto" class="form-control"
+                               step="0.01" min="0.01" required />
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-send"></i> Realizar Transferencia
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>

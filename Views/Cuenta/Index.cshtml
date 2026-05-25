@@ -1,0 +1,117 @@
+@model List<BancaWeb.Models.Cuenta>
+@{
+    ViewData["Title"] = "Cuentas";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-credit-card"></i> Cuentas Bancarias</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalCrear">
+        <i class="bi bi-plus-circle"></i> Nueva Cuenta
+    </button>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead class="table-primary">
+                <tr>
+                    <th>ID</th>
+                    <th>Número de Cuenta</th>
+                    <th>Titular</th>
+                    <th>Departamento</th>
+                    <th>Moneda</th>
+                    <th>Saldo</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var cuenta in Model)
+                {
+                    <tr>
+                        <td>@cuenta.Id</td>
+                        <td><span class="badge bg-secondary">@cuenta.NumeroCuenta</span></td>
+                        <td>@cuenta.NombreTitular</td>
+                        <td>@cuenta.Departamento.ToString().Replace("_", " ")</td>
+                        <td>@cuenta.Moneda</td>
+                        <td class="fw-bold text-success">
+                            @cuenta.Saldo.ToString("N2") @cuenta.Moneda
+                        </td>
+                        <td>
+                            <form method="post" asp-action="Eliminar" asp-route-id="@cuenta.Id"
+                                  onsubmit="return confirm('¿Eliminar esta cuenta?')">
+                                <button class="btn btn-sm btn-danger">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            No hay cuentas registradas.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Crear Cuenta -->
+<div class="modal fade" id="modalCrear" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-plus-circle"></i> Nueva Cuenta</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" asp-action="Crear">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Primer Nombre</label>
+                        <input type="text" name="primerNombre" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Apellido Paterno</label>
+                        <input type="text" name="apellidoPaterno" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Moneda</label>
+                        <select name="moneda" class="form-select" required>
+                            <option value="0">BOLIVIANOS</option>
+                            <option value="1">DOLARES</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Departamento</label>
+                        <select name="departamento" class="form-select" required>
+                            <option value="1">LA PAZ</option>
+                            <option value="2">ORURO</option>
+                            <option value="3">POTOSI</option>
+                            <option value="4">PANDO</option>
+                            <option value="5">SANTA CRUZ</option>
+                            <option value="6">BENI</option>
+                            <option value="7">COCHABAMBA</option>
+                            <option value="8">TARIJA</option>
+                            <option value="9">CHUQUISACA</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Saldo Inicial (opcional)</label>
+                        <input type="number" name="saldoInicial" class="form-control"
+                               step="0.01" min="0" value="0" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
